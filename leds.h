@@ -2,8 +2,6 @@
 #define LEDS_H
 
 
-#include <Arduino.h>
-
 struct LEDs {
 
 private:

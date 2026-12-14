@@ -3,8 +3,6 @@
 
 #include <LiquidCrystal_I2C.h>
 
-#include <Arduino.h>
-
 struct LCDDisplay {
 
 private:

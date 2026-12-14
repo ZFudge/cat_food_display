@@ -1,45 +1,49 @@
-#ifndef SENSOR_H
-#define SENSOR_H
+#ifndef REED_SWITCH_H
+#define REED_SWITCH_H
 
-#include <Arduino.h>
-
-struct Sensor {
+struct ReedSwitch {
 private:
-  byte hallPin;
+  byte pin;
   bool _hasBeenOpened;
   bool _isOpenState;
   bool _previousIsOpenState;
   long _lastOpened;
 
 public:
-  void init(const byte hallPin) {
-    this->hallPin = hallPin;
-    pinMode(hallPin, INPUT_PULLUP);  // Use INPUT if your module has a built-in resistor
+  void init(const byte pin) {
+    this->pin = pin;
+    pinMode(pin, INPUT_PULLUP);
   }
+
   bool isOpen() {
     return this->_isOpenState;
   }
+
   bool wasOpenOnLastCheck() {
     return this->_previousIsOpenState;
   }
+
   bool hasBeenOpened() {
     return this->_hasBeenOpened;
   }
-  bool lastOpened() {
+
+  long lastOpened() {
     return this->_lastOpened;
   }
+
   void check() {
-    const int sensorState = digitalRead(this->hallPin);
+    const int sensorState = digitalRead(this->pin);
     this->_previousIsOpenState = this->_isOpenState;
     if (sensorState == HIGH) {
+      Serial.print("open   ");
       this->_isOpenState = true;
       this->_lastOpened = millis();
       this->_hasBeenOpened = true;
-      Serial.println("open");
     } else {
+      Serial.print("closed ");
       this->_isOpenState = false;
-      Serial.println("closed");
     }
+    Serial.println("_lastOpened " + String(this->_lastOpened) + " millis() " + String(millis()));
   }
 };
 

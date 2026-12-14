@@ -1,28 +1,31 @@
 #include "lcd_display.h"
 #include "leds.h"
-#include "sensor.h"
+#include "reed_switch.h"
 
-#define HALL_PIN 2
+#define REED_SWITCH_PIN 2
+#define RED_LED_PIN 5
+#define BLUE_LED_PIN 6
 
 LCDDisplay display;
 LEDs leds;
-Sensor sensor;
+ReedSwitch reed;
 
 void setup() {
   Serial.begin(9600);
 
-  sensor.init(HALL_PIN);
+  reed.init(REED_SWITCH_PIN);
   display.init();
+  leds.init(RED_LED_PIN, BLUE_LED_PIN);
 }
 
 void loop() {
-  sensor.check();
+  reed.check();
 
-  if (sensor.isOpen() && !sensor.wasOpenOnLastCheck()) {
+  if (reed.isOpen() && !reed.wasOpenOnLastCheck()) {
     display.showOpen();
     leds.allOff();
-  } else if (!sensor.isOpen() && sensor.hasBeenOpened()) {
-    const long lastOpenedMillis = sensor.lastOpened();
+  } else if (!reed.isOpen() && reed.hasBeenOpened()) {
+    const long lastOpenedMillis = reed.lastOpened();
     display.showTimeSinceLastOpened(lastOpenedMillis);
     if (11 < lastOpenedMillis / 1000 / 60 / 60) {
       leds.red();
